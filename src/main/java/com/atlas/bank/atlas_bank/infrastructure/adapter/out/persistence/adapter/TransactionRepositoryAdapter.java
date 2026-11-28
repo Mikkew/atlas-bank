@@ -22,11 +22,9 @@ public class TransactionRepositoryAdapter implements TransactionRepositoryPort {
     @Override
     public Transaction save(Transaction transaction) {
         transaction.initDefaults();
-        TransactionJpaEntity entity = mapper.toJpaEntity(transaction);
+        TransactionJpaEntity entity = mapper.toEntity(transaction);
         TransactionJpaEntity saved = transactionRepository.save(entity);
-
         Transaction result = mapper.toDomain(saved);
-
         transaction.getDomainEvents().forEach(eventPublisher::publishEvent);
         transaction.clearDomainEvents();
 
@@ -35,9 +33,6 @@ public class TransactionRepositoryAdapter implements TransactionRepositoryPort {
 
     @Override
     public List<Transaction> findBySourceAccountIdOrTargetAccountId(Long sourceId, Long targetId) {
-        return transactionRepository
-                .findBySourceAccountIdOrTargetAccountId(sourceId, sourceId).stream()
-                .map(mapper::toDomain)
-                .toList();
+        return mapper.toDomain(transactionRepository.findBySourceAccountIdOrTargetAccountId(sourceId, targetId));
     }
 }
