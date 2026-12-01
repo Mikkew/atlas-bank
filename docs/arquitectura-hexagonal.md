@@ -173,8 +173,8 @@ Todo lo que depende de una tecnología: Spring MVC, JPA, servicios externos, con
 | `adapter/in/rest/facade` | Combina varios servicios para una vista | `AccountDashboardFacade` |
 | `adapter/in/rest/validation` | Validaciones de formato del request | `@DifferentAccounts`, `DifferentAccountsValidator` |
 | `adapter/out/persistence/entity` | Tablas de la BD (`@Entity`) | `AccountJpaEntity`, `TransactionJpaEntity`, `CustomerJpaEntity` |
-| `adapter/out/persistence/repository` | Spring Data JPA | `AccountRepository`, `TransactionRepository` |
-| `adapter/out/persistence/mapper` | Entidad JPA ⇄ dominio | `AccountPersistenceMapper`, `TransactionPersistenceMapper` |
+| `adapter/out/persistence/repository` | Spring Data JPA | `AccountRepository`, `TransactionRepository`, `CustomerRepository` |
+| `adapter/out/persistence/mapper` | Entidad JPA ⇄ dominio | `AbstractPersistenceMapper` (base), `AccountPersistenceMapper`, `TransactionPersistenceMapper`, `CustomerPersistenceMapper` |
 | `adapter/out/persistence/adapter` | Adaptador de **salida**: implementa los puertos | `AccountRepositoryAdapter`, `TransactionRepositoryAdapter` |
 | `adapter/out/fraud` | Adaptador de **salida** al servicio antifraude | `ExternalFraudCheckAdapter` |
 | `adapter/listener` | Reaccionan a eventos de dominio | `AuditListener`, `NotificationListener` |
@@ -300,19 +300,51 @@ public class AccountRepositoryAdapter implements AccountRepositoryPort {
     private final AccountPersistenceMapper mapper;       // dominio ⇄ JPA
 
     @Override
+    public List<Account> findAll() {
+        return mapper.toDomain(accountRepository.findAll());   // versión para listas
+    }
+
+    @Override
     public Optional<Account> findById(Long id) {
         return accountRepository.findById(id).map(mapper::toDomain);
     }
 
     @Override
     public Account save(Account account) {
-        AccountJpaEntity saved = accountRepository.save(mapper.toJpaEntity(account));
+        AccountJpaEntity saved = accountRepository.save(mapper.toEntity(account));
         return mapper.toDomain(saved);
     }
 }
 ```
 
 `TransferService` solo conoce `AccountRepositoryPort`. **No sabe que existe JPA.**
+
+**Los mappers de persistencia** extienden `AbstractPersistenceMapper<Domain, Entity>`. Cada mapper concreto implementa solo la conversión de un objeto, y la clase base aporta gratis las versiones para listas:
+
+```java
+public abstract class AbstractPersistenceMapper<Domain, Entity> {
+    public abstract Domain toDomain(Entity entity);
+    public abstract Entity toEntity(Domain domain);
+
+    public List<Domain> toDomain(List<Entity> entities) { ... }   // stream().map(this::toDomain)
+    public List<Entity> toEntity(List<Domain> domains) { ... }
+}
+```
+
+Las implementaciones siguen el mismo estilo: un único `return` con ternario para el `null` y el builder de Lombok de cada lado:
+
+```java
+@Override
+public AccountJpaEntity toEntity(Account account) {
+    return account == null ? null : AccountJpaEntity.builder()
+            .id(account.getId())
+            .email(account.getEmail() == null ? null : Email.of(account.getEmail().getValue()))
+            // ...
+            .build();
+}
+```
+
+> ℹ️ Los value objects del dominio (`Money`, `Email`) y los embeddables JPA tienen el mismo nombre pero viven en paquetes distintos; por eso uno de los dos se escribe con su nombre completo dentro del mapper. Ambos `Money` comparten el enum de dominio `Currency`, así que la moneda se copia tal cual.
 
 ### 5.4 Puerto de salida a un servicio externo: `FraudCheckPort`
 
@@ -423,7 +455,7 @@ La arquitectura hexagonal organiza las **capas**; dentro de ellas se aplican pat
 | **Una nueva regla de negocio** | Si pertenece a una entidad, como un método en ella (ej. `Account.withdraw`). Si involucra varias, en `domain/service`. Si es una validación de transferencia, una nueva clase que implemente `TransferValidator`, registrada con su `@Order` en `DomainBeanConfig` |
 | **Un nuevo tipo de comisión** | Nueva clase que implemente `FeeCalculator` en `domain/strategy/fee` y su `@Bean` en `DomainBeanConfig` |
 | **Integrar un servicio externo** | 1. Puerto en `application/port/out` con tipos de dominio · 2. Adaptador en `infrastructure/adapter/out/<nombre>` que lo implemente |
-| **Una nueva tabla** | 1. Modelo en `domain/model` · 2. `@Entity` en `persistence/entity` · 3. Spring Data en `persistence/repository` · 4. Mapper en `persistence/mapper` · 5. Puerto en `port/out` + adaptador en `persistence/adapter` |
+| **Una nueva tabla** | 1. Modelo en `domain/model` · 2. `@Entity` en `persistence/entity` · 3. Spring Data en `persistence/repository` · 4. Mapper en `persistence/mapper` que extienda `AbstractPersistenceMapper` · 5. Puerto en `port/out` + adaptador en `persistence/adapter` |
 | **Reaccionar a algo que pasó** | Evento en `domain/event` y un listener en `infrastructure/adapter/listener` |
 | **Traducir una excepción a HTTP** | Handler en `infrastructure/config/GlobalExceptionHandler` |
 
@@ -451,4 +483,4 @@ Este proyecto está **en migración** hacia la arquitectura hexagonal. Lo siguie
 | `FraudChecker` (interfaz anterior) convive con `FraudCheckPort` | Restos de la versión previa | Eliminar `FraudChecker` cuando nada lo use |
 | Los eventos se publican desde `TransactionRepositoryAdapter` | La publicación de eventos queda acoplada a la persistencia | Publicarlos desde el servicio de aplicación mediante un `DomainEventPublisherPort` |
 
-**Ya resuelto en la migración:** se eliminaron `IAccountService`, `ITransferService` e `ITransactionQueryService` en favor de puertos de entrada; `AccountService` implementa `CreateAccountUseCase`; controllers y fachada dependen solo de puertos; las calculadoras y validadores dejaron de usar anotaciones de Spring.
+**Ya resuelto en la migración:** se eliminaron `IAccountService`, `ITransferService` e `ITransactionQueryService` en favor de puertos de entrada; `AccountService` implementa `CreateAccountUseCase`; controllers y fachada dependen solo de puertos; las calculadoras y validadores dejaron de usar anotaciones de Spring; los mappers de persistencia comparten la base `AbstractPersistenceMapper` (`toJpaEntity` pasó a ser `toEntity`); `TransactionRepositoryAdapter.findBySourceAccountIdOrTargetAccountId` ya usa `targetId` (antes repetía `sourceId`); la columna de `TransactionJpaEntity.createdAt` se llama `created_at` (antes `create_at`).

@@ -44,7 +44,7 @@ public class TransactionJpaEntity {
     @Column(nullable = false, length = 20)
     private TransactionStatus status; // PENDING, EXECUTED, REJECTED
 
-    @Column(name = "create_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Transient
