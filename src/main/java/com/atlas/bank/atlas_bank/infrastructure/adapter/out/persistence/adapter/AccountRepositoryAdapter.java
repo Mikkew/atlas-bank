@@ -20,7 +20,7 @@ public class AccountRepositoryAdapter implements AccountRepositoryPort {
 
     @Override
     public List<Account> findAll() {
-        return accountRepository.findAll().stream().map(mapper::toDomain).toList();
+        return mapper.toDomain(accountRepository.findAll());
     }
 
     @Override
@@ -31,7 +31,7 @@ public class AccountRepositoryAdapter implements AccountRepositoryPort {
     @Override
     public Account save(Account account) {
         account.initDefaults();
-        AccountJpaEntity entity = mapper.toJpaEntity(account);
+        AccountJpaEntity entity = mapper.toEntity(account);
         AccountJpaEntity saved = accountRepository.save(entity);
         return mapper.toDomain(saved);
     }

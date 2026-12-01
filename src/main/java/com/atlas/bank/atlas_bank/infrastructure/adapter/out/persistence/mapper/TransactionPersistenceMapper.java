@@ -5,11 +5,11 @@ import com.atlas.bank.atlas_bank.infrastructure.adapter.out.persistence.entity.T
 import org.springframework.stereotype.Component;
 
 @Component
-public class TransactionPersistenceMapper {
+public class TransactionPersistenceMapper extends AbstractPersistenceMapper<Transaction, TransactionJpaEntity> {
 
+    @Override
     public Transaction toDomain(TransactionJpaEntity entity) {
-        if (entity == null) return null;
-        return Transaction.builder()
+        return entity == null ? null : Transaction.builder()
                 .id(entity.getId())
                 .type(entity.getType())
                 .sourceAccountId(entity.getSourceAccountId())
@@ -21,9 +21,9 @@ public class TransactionPersistenceMapper {
                 .build();
     }
 
-    public TransactionJpaEntity toJpaEntity(Transaction transaction) {
-        if (transaction == null) return null;
-        return TransactionJpaEntity.builder()
+    @Override
+    public TransactionJpaEntity toEntity(Transaction transaction) {
+        return transaction == null ? null : TransactionJpaEntity.builder()
                 .id(transaction.getId())
                 .type(transaction.getType())
                 .sourceAccountId(transaction.getSourceAccountId())
