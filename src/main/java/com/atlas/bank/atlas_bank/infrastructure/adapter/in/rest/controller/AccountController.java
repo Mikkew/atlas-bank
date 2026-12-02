@@ -50,7 +50,13 @@ public class AccountController {
     
     @PostMapping
     public ResponseEntity<AccountResponse> create(@Valid @RequestBody CreateAccountRequest request) {
-        final Account account = createAccountUseCase.create(CreateAccountCommand.toCreateAccountCommand(request));
+        final Account account = createAccountUseCase.create(CreateAccountCommand.builder()
+                .accountNumber(request.getAccountNumber())
+                .ownerName(request.getOwnerName())
+                .email(request.getEmail())
+                .type(request.getType())
+                .balance(request.getBalance())
+                .build());
         return ResponseEntity.status(HttpStatus.CREATED).body(accountMapper.toResponse(account));
     }
 }
