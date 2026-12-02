@@ -1,5 +1,6 @@
 package com.atlas.bank.atlas_bank.application.service.account;
 
+import com.atlas.bank.atlas_bank.application.command.CreateAccountCommand;
 import com.atlas.bank.atlas_bank.application.port.in.CreateAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.GetAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.ListAccountsUseCase;
@@ -49,10 +50,10 @@ public class AuditableAccountService implements ListAccountsUseCase, GetAccountU
     }
 
     @Override
-    public Account create(Account account) {
+    public Account create(CreateAccountCommand command) {
         log.info("Creando cuenta - numero: {}, titular: {}",
-                account.getAccountNumber(), account.getOwnerName());
-        Account created = createAccountUseCase.create(account);
+                command.accountNumber(), command.ownerName());
+        Account created = createAccountUseCase.create(command);
         log.info("Cuenta creada exitosamente - ID: {}", created.getId());
         return created;
     }

@@ -1,5 +1,6 @@
 package com.atlas.bank.atlas_bank.application.service.account;
 
+import com.atlas.bank.atlas_bank.application.command.CreateAccountCommand;
 import com.atlas.bank.atlas_bank.application.port.in.CreateAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.GetAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.ListAccountsUseCase;
@@ -54,8 +55,8 @@ public class CachedAccountService implements ListAccountsUseCase, GetAccountUseC
     }
 
     @Override
-    public Account create(Account account) {
-        Account created = createAccountUseCase.create(account);
+    public Account create(CreateAccountCommand command) {
+        Account created = createAccountUseCase.create(command);
         cache.put(created.getId(), created);
         log.info("Cuenta {} agregada al cache", created.getId());
         return created;

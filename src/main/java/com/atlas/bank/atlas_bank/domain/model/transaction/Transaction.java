@@ -40,6 +40,11 @@ public class Transaction {
     @Builder.Default
     private final List<Object> domainEvents = new ArrayList<>();
 
+    public void initDefaults() {
+        if (status == null) status = TransactionStatus.EXECUTED;
+        if (createdAt == null) createdAt = LocalDateTime.now();
+    }
+
     public TransactionState getState() {
         if (state == null) {
             state = switch (status) {
@@ -83,8 +88,5 @@ public class Transaction {
         domainEvents.clear();
     }
 
-    public void initDefaults() {
-        if (status == null) status = TransactionStatus.EXECUTED;
-        if (createdAt == null) createdAt = LocalDateTime.now();
-    }
+
 }
