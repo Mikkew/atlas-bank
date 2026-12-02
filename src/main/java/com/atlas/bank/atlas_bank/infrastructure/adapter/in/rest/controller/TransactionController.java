@@ -1,7 +1,10 @@
 package com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.controller;
 
+import com.atlas.bank.atlas_bank.application.command.TransferMoneyCommand;
 import com.atlas.bank.atlas_bank.application.port.in.GetTransactionByAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.TransferMoneyUseCase;
+import com.atlas.bank.atlas_bank.application.query.GetAccountStatementQuery;
+import com.atlas.bank.atlas_bank.application.query.TransactionReadModel;
 import com.atlas.bank.atlas_bank.domain.model.transaction.Transaction;
 import com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.dto.request.TransferRequest;
 import com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.dto.response.TransactionResponse;
@@ -23,19 +26,20 @@ public class TransactionController {
     private final TransactionMapper transactionMapper;
 
     @GetMapping("/{id}/transactions")
-    public ResponseEntity<List<TransactionResponse>> getTransactions(@PathVariable Long id) {
-        final List<TransactionResponse> responseList = getTransactionByAccountUseCase.getByAccountById(id).stream()
-                .map(transactionMapper::toResponse)
-                .toList();
+    public ResponseEntity<List<TransactionReadModel>> getTransactions(@PathVariable Long id) {
+        final GetAccountStatementQuery query = new GetAccountStatementQuery(id);
+
+        final List<TransactionReadModel> responseList = getTransactionByAccountUseCase.getByAccountById(query);
         return ResponseEntity.ok(responseList);
     }
 
     @PostMapping("/transfer")
     public ResponseEntity<TransactionResponse> transfer(@Valid @RequestBody TransferRequest request) {
-        final Transaction transaction = transferMoneyUseCase.transfer(
-                request.getFromAccountId(),
-                request.getToAccountId(),
-                request.getAmount());
+        final Transaction transaction = transferMoneyUseCase.transfer(TransferMoneyCommand.builder()
+                .fromId(request.getFromAccountId())
+                .toId(request.getToAccountId())
+                .amount(request.getAmount())
+                .build());
         return ResponseEntity.ok(transactionMapper.toResponse(transaction));
     }
 }

@@ -1,11 +1,15 @@
 package com.atlas.bank.atlas_bank.application.service.account;
 
+import com.atlas.bank.atlas_bank.application.command.CreateAccountCommand;
 import com.atlas.bank.atlas_bank.application.port.in.CreateAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.GetAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.ListAccountsUseCase;
 import com.atlas.bank.atlas_bank.application.port.out.AccountRepositoryPort;
 import com.atlas.bank.atlas_bank.domain.exception.AccountNotFoundException;
 import com.atlas.bank.atlas_bank.domain.model.account.Account;
+import com.atlas.bank.atlas_bank.domain.model.shared.Currency;
+import com.atlas.bank.atlas_bank.domain.model.shared.Email;
+import com.atlas.bank.atlas_bank.domain.model.shared.Money;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -35,7 +39,14 @@ public class AccountService implements ListAccountsUseCase, GetAccountUseCase, C
 
     @Override
     @Transactional(readOnly = true)
-    public Account create(Account account) {
+    public Account create(CreateAccountCommand command) {
+        Account account = Account.builder()
+                .accountNumber(command.accountNumber())
+                .ownerName(command.ownerName())
+                .email(Email.of(command.email()))
+                .type(command.type())
+                .balance(Money.of(command.balance(), Currency.MXN))
+                .build();
         return accountRepository.save(account);
     }
 }

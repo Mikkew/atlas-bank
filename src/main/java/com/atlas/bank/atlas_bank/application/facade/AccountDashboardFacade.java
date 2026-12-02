@@ -1,10 +1,11 @@
-package com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.facade;
+package com.atlas.bank.atlas_bank.application.facade;
 
 import com.atlas.bank.atlas_bank.application.port.in.GetAccountUseCase;
 import com.atlas.bank.atlas_bank.application.port.in.GetTransactionByAccountUseCase;
+import com.atlas.bank.atlas_bank.application.query.DashboardReadModel;
+import com.atlas.bank.atlas_bank.application.query.GetAccountStatementQuery;
+import com.atlas.bank.atlas_bank.application.query.TransactionReadModel;
 import com.atlas.bank.atlas_bank.domain.model.account.Account;
-import com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.dto.response.DashboardResponse;
-import com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.dto.response.TransactionResponse;
 import com.atlas.bank.atlas_bank.infrastructure.adapter.in.rest.mapper.TransactionMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,19 +18,15 @@ public class AccountDashboardFacade {
 
     private final GetAccountUseCase accountService;
     private final GetTransactionByAccountUseCase getTransactionByAccountUseCase;
-    private final TransactionMapper transactionMapper;
 
-    public DashboardResponse getDashboard(Long accountId){
+    public DashboardReadModel getDashboard(Long accountId){
 
         final Account account = accountService.findById(accountId);
 
-        final List<TransactionResponse> transactions = getTransactionByAccountUseCase
-                .getByAccountById(accountId)
-                .stream()
-                .map(transactionMapper::toResponse)
-                .toList();
+        final List<TransactionReadModel> transactions = getTransactionByAccountUseCase
+                .getByAccountById(new GetAccountStatementQuery(accountId));
 
-        return DashboardResponse.builder()
+        return DashboardReadModel.builder()
                 .accountId(account.getId())
                 .accountNumber(account.getAccountNumber())
                 .ownerName(account.getOwnerName())
