@@ -12,6 +12,6 @@ public class TransferDomainService {
         Money depositAmount = Money.of(amount, to.getBalance().getCurrency());
 
         from.withdraw(totalDebit);
-        to.deposite(depositAmount);
+        to.deposit(depositAmount);
     }
 }
