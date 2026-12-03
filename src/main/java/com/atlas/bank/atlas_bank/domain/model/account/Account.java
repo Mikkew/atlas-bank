@@ -35,7 +35,7 @@ public class Account {
 
 	private Long customerId;
 
-	public void deposite(Money amount) {
+	public void deposit(Money amount) {
 		if (amount.isNegative()) {
 			throw new IllegalArgumentException("El monto a depositar no puede ser negativo");
 		}

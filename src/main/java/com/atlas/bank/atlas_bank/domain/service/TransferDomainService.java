@@ -2,11 +2,9 @@ package com.atlas.bank.atlas_bank.domain.service;
 
 import com.atlas.bank.atlas_bank.domain.model.account.Account;
 import com.atlas.bank.atlas_bank.domain.model.shared.Money;
-import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 
-@Service
 public class TransferDomainService {
 
     public void transfer(Account from, Account to, BigDecimal amount, BigDecimal fee) {
@@ -14,6 +12,6 @@ public class TransferDomainService {
         Money depositAmount = Money.of(amount, to.getBalance().getCurrency());
 
         from.withdraw(totalDebit);
-        to.deposite(depositAmount);
+        to.deposit(depositAmount);
     }
 }

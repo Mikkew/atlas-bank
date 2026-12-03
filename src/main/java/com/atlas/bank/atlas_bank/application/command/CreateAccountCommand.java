@@ -14,14 +14,4 @@ public record CreateAccountCommand(
         AccountType type,
         BigDecimal balance
 ) {
-
-	public static CreateAccountCommand toCreateAccountCommand(CreateAccountRequest request) {
-		return CreateAccountCommand.builder()
-                .accountNumber(request.getAccountNumber())
-                .ownerName(request.getOwnerName())
-                .email(request.getEmail())
-                .type(request.getType())
-                .balance(request.getBalance())
-                .build();
-	}
 }

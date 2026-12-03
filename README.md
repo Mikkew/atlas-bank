@@ -49,6 +49,7 @@ Documentación detallada en [`docs/`](docs):
 | [Arquitectura Hexagonal](docs/arquitectura-hexagonal.md) | Capas, puertos y adaptadores, recorrido de una petición, dónde va cada pieza |
 | [Domain-Driven Design](docs/domain-driven-design.md) | Bounded contexts, agregados, value objects, lenguaje ubicuo |
 | [CQRS liviano](docs/cqrs-liviano.md) | Comandos, queries, read models y la fachada del dashboard |
+| [ArchUnit y Testing de Dominio Puro](docs/archunit-testing-dominio-puro.md) | Reglas de arquitectura automatizadas y pruebas del dominio sin Spring |
 
 ---
 

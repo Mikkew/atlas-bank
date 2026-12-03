@@ -102,7 +102,7 @@ Desarrolladores y expertos del negocio usan **las mismas palabras**, y esas pala
 |---|---|
 | Cuenta | `Account` |
 | Saldo | `Account.balance` (tipo `Money`) |
-| Depositar / Retirar | `Account.deposite(...)` / `Account.withdraw(...)` |
+| Depositar / Retirar | `Account.deposit(...)` / `Account.withdraw(...)` |
 | Transferencia | `TransferService`, `TransferDomainService` |
 | Comisión | `fee`, `FeeCalculator` |
 | Cliente | `Customer` |
